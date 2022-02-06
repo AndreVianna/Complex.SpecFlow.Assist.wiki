@@ -1,4 +1,4 @@
-In order to create a single instance of an object, you need to define a vertical able using a flat hierarchical description of the object.
+In order to create a single instance of an object, you need to define a vertical table using a flat hierarchical description of the object.
 
 ## The basics
 ### Object with only primitive properties
