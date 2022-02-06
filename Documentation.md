@@ -10,5 +10,5 @@ The library allows creating a single instance from a vertical table or a collect
 
 * [Instalation](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/Instalation)
 * [The Basics](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/the-basics)
-    * [Single Instance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/instance)
-    * [Multiple Instances (Set)](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/set)
+    * [Single Instance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/single-instance)
+    * [Multiple Instances (Set)](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/multiple-instance)
