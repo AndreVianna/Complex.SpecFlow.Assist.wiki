@@ -8,7 +8,7 @@ The complex objects can have properties that represent primitive types, collecti
 
 The library allows creating a single instance from a vertical table or a collection of instances (set) a horizontal table.
 
-* [Instalation](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/Instalation)
-* [The Basics](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/the-basics)
-    * [Single Instance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/single-instance)
-    * [Multiple Instances (Set)](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/multiple-instance)
+* [Instalation](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/1-Instalation)
+* [The Basics](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2-the-basics)
+    * [Single Instance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.1-single-instance)
+    * [Multiple Instances (Set)](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.2-multiple-instance)
