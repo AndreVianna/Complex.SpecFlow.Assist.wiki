@@ -125,7 +125,7 @@ You will receive error messages (Exceptions) in the following cases:
 
 Here is a full example that illustrates the power of the context:
 ```Gherkin
-Given I store a collection of of strings as 'Guids'
+Given I store a collection of strings as 'Guids'
 | {object}                             |
 | E7BD910E-B939-4711-978E-C6D81AC037D8 |
 | 3346B887-5219-43DE-980D-213985D33847 |
@@ -134,7 +134,7 @@ Given I store a collection of of strings as 'Guids'
 | 5E882615-E83A-45BD-A950-AD61633BEE9A |
 | BE61A824-52B0-42BC-978B-A23AF10B06EB |
 | 30D73007-9D42-48B8-8D09-E67485EC01D7 |
-And I store a collection of of strings as 'Dates'
+And I store a collection of strings as 'Dates'
 | {object}                  |
 | '2020-02-20T12:34:56.789' |
 | '2020-02-21T12:35:00.000' |
@@ -163,13 +163,13 @@ And I store a collection of complex objects as 'List'
 ```C#
     private readonly IDictionary<string, object> _context = new Dictionary<string, object>();
 
-    [Given(@"I store a collection of of strings as '([^']*)'")]
-    public void GivenIStoreThisAsAsArrayOfStrings(string key, Table table) {
+    [Given(@"I store a collection of strings as '([^']*)'")]
+    public void GivenIStoreACollectionOfStringsAs(string key, Table table) {
         _context[key] = table.CreateComplexSet<string>(_context);
     }
 
     [Given(@"I store a collection of Basic objects as '([^']*)'")]
-    public void GivenIStoreThisAsAsArrayOfBasicObject(string key, Table table) {
+    public void GivenIStoreACollectionOfBasicObjectsAs(string key, Table table) {
         _context[key] = table.CreateComplexSet<Basic>(_context);
     }
 
