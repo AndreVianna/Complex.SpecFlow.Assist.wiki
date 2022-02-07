@@ -126,7 +126,7 @@ You will receive error messages (Exceptions) in the following cases:
 Here is a full example that illustrates the power of the context:
 ```Gherkin
 Given I store a collection of strings as 'Guids'
-| {object}                             |
+| {self}                             |
 | E7BD910E-B939-4711-978E-C6D81AC037D8 |
 | 3346B887-5219-43DE-980D-213985D33847 |
 | CADA29E3-A126-48F7-81BD-F07083773A6A |
@@ -135,7 +135,7 @@ Given I store a collection of strings as 'Guids'
 | BE61A824-52B0-42BC-978B-A23AF10B06EB |
 | 30D73007-9D42-48B8-8D09-E67485EC01D7 |
 And I store a collection of strings as 'Dates'
-| {object}                  |
+| {self}                  |
 | '2020-02-20T12:34:56.789' |
 | '2020-02-21T12:35:00.000' |
 | '2020-02-22T23:55:55.111' |
