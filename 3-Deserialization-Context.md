@@ -123,10 +123,48 @@ You will receive error messages (Exceptions) in the following cases:
 * If you try to apply an index to a stored object that is not a collection (derived from IEnumerable);
 * If you try to apply more than one index when assigning to an object (`{SavedArray:0,1}`);
 
+## Special context keys "_prevoius_" and "_index_"
+When dealing with collections, there are 2 special keys that are present in the deserialization context:
+* _previous_ => Contains a collection of all the previous items added to the current collection.
+* _index_ => Contains the index of the current element being added, relative to the whole collection.
+
+## Tree example
+Here is a sample that uses the "_previous_" key to create a simple tree.
+Consider the type:
+```c#
+public class Node {
+    public int Id { get; set; }
+    public Node? Parent { get; set; }
+    public string Payload { get; set; }
+}
+```
+
+Here is the table definition that could creates the tree:
+```Gherkin
+| Id        | Parent         | Payload |                              
+| {_index_} |                | Root    | #Id will be 0, Parent will be null
+| {_index_} | {_previous_:0} | NodeA   | #Id will be 1, Parent will contain Root
+| {_index_} | {_previous_:1} | NodeB   | #Id will be 2, Parent will contain NodeA
+| {_index_} | {_previous_:0} | NodeC   | #Id will be 3, Parent will contain Root
+| {_index_} | {_previous_:2} | NodeD   | #Id will be 4, Parent will contain NodeB
+| {_index_} | {_previous_:2} | NodeE   | #Id will be 5, Parent will contain NodeB
+```
+Here is the produced tree:
+```
+           Root
+       _____|_____
+     NodeA     NodeC
+       |
+     NodeB
+  _____|_____
+NodeD      NodeE
+```
+
+## Complete example
 Here is a full example that illustrates the power of the context:
 ```Gherkin
 Given I store a collection of strings as 'Guids'
-| {self}                             |
+| {self}                               |
 | E7BD910E-B939-4711-978E-C6D81AC037D8 |
 | 3346B887-5219-43DE-980D-213985D33847 |
 | CADA29E3-A126-48F7-81BD-F07083773A6A |
@@ -135,30 +173,23 @@ Given I store a collection of strings as 'Guids'
 | BE61A824-52B0-42BC-978B-A23AF10B06EB |
 | 30D73007-9D42-48B8-8D09-E67485EC01D7 |
 And I store a collection of strings as 'Dates'
-| {self}                  |
+| {self}                    |
 | '2020-02-20T12:34:56.789' |
 | '2020-02-21T12:35:00.000' |
 | '2020-02-22T23:55:55.111' |
 And I store a collection of Basic objects as 'Children'
-| Id  | String           | Integer | Decimal  | Boolean | DateTime  | Guid      |
-| 100 | Some string.     | 42      | 3.141592 | True    | {Dates:0} | {Guids:0} |
-| 101 | Other string.    | 13      | 6.283185 | False   | {Dates:2} | {Guids:1} |
-| 102 | One more string. | 7       | 2.718282 | True    | {Dates:1} | {Guids:2} |
-| 103 | Last string.     | -3127   | 1.414214 | False   | {Dates:1} | {Guids:3} |
-And I store a Complex object as 'Leaf'
-| Field     | Value         |
-| Id        | 7             |
-| Children  | [Children]  |
-And I store a Complex object as 'Node'
-| Field     | Value          |
-| Id        | 5              |
-| Children  | [Children:3,1] |
-| Reference | {Leaf}         |
+| Id        | String           | Integer | Decimal  | Boolean | DateTime  | Guid      |
+| {_index_} | Some string.     | 42      | 3.141592 | True    | {Dates:0} | {Guids:0} |
+| {_index_} | Other string.    | 13      | 6.283185 | False   | {Dates:2} | {Guids:1} |
+| {_index_} | One more string. | 7       | 2.718282 | True    | {Dates:1} | {Guids:2} |
+| {_index_} | Last string.     | -3127   | 1.414214 | False   | {Dates:1} | {Guids:3} |
 And I store a collection of complex objects as 'List'
-| Id | Children       | Reference |
-| 1  | [Children:0,1] | {Node}    |
-| 2  | [Children:2]   |           |
-| 3  | [Children]     | {Leaf}    |
+| Id | Children       | Reference      |
+| 1  | [Children:0,1] |                |
+| 2  | [Children:2]   | {_previous_:0} |
+| 3  | [Children]     | {_previous_:0} | 
+| 4  | [Children:0,1] | {_previous_:0} |
+| 5  | [Children:2,1] | {_previous_:1} |
 ```
 ```C#
     private readonly IDictionary<string, object> _context = new Dictionary<string, object>();
@@ -182,40 +213,4 @@ And I store a collection of complex objects as 'List'
     public void GivenIStoreACollectionOfComplexObjectsAs(string key, Table table) {
         _context[key] = table.CreateComplexSet<Complex>(_context);
     }
-```
-
-## Special context keys "_prevoius_" and "_index_"
-When dealing with collections, there are 2 special keys that are present in the deserialization context:
-* _previous_ => Contains a collection of all the previous items added to the current collection.
-* _index_ => Contains the index of the current element being added, relative to the whole collection.
-
-Here is a sample that uses the "_previous_" key to create a simple tree.
-Consider the type:
-```c#
-public class Node {
-    public Node? Parent { get; set; }
-    public string Payload { get; set; }
-    public int Index { get; set; }
-}
-```
-
-Here is the table definition that could creates the tree:
-```Gherkin
-| Parent         | Payload | Index     |                             
-|                | Root    | {_index_} | # Index will be 0, Parent will be null
-| {_previous_:0} | NodeA   | {_index_} | # Index will be 1, Parent will contain Root
-| {_previous_:1} | NodeB   | {_index_} | # Index will be 2, Parent will contain NodeA
-| {_previous_:0} | NodeC   | {_index_} | # Index will be 3, Parent will contain Root
-| {_previous_:2} | NodeD   | {_index_} | # Index will be 4, Parent will contain NodeB
-| {_previous_:2} | NodeE   | {_index_} | # Index will be 5, Parent will contain NodeB
-```
-Here is the produced tree:
-```
-           Root
-       _____|_____
-     NodeA     NodeC
-       |
-     NodeB
-  _____|_____
-NodeD      NodeE
 ```
