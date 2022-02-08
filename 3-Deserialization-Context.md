@@ -183,3 +183,39 @@ And I store a collection of complex objects as 'List'
         _context[key] = table.CreateComplexSet<Complex>(_context);
     }
 ```
+
+## Special context keys "_prevoius_" and "_index_"
+When dealing with collections, there are 2 special keys that are present in the deserialization context:
+* _previous_ => Contains a collection of all the previous items added to the current collection.
+* _index_ => Contains the index of the current element being added, relative to the whole collection.
+
+Here is a sample that uses the "_previous_" key to create a simple tree.
+Consider the type:
+```c#
+public class Node {
+    public Node? Parent { get; set; }
+    public string Payload { get; set; }
+    public int Index { get; set; }
+}
+```
+
+Here is the table definition that could creates the tree:
+```Gherkin
+| Parent         | Payload | Index     |                             
+|                | Root    | {_index_} | # Index will be 0, Parent will be null
+| {_previous_:0} | NodeA   | {_index_} | # Index will be 1, Parent will contain Root
+| {_previous_:1} | NodeB   | {_index_} | # Index will be 2, Parent will contain NodeA
+| {_previous_:0} | NodeC   | {_index_} | # Index will be 3, Parent will contain Root
+| {_previous_:2} | NodeD   | {_index_} | # Index will be 4, Parent will contain NodeB
+| {_previous_:2} | NodeE   | {_index_} | # Index will be 5, Parent will contain NodeB
+```
+Here is the produced tree:
+```
+           Root
+       _____|_____
+     NodeA     NodeC
+       |
+     NodeB
+  _____|_____
+NodeD      NodeE
+```
