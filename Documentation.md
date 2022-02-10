@@ -13,3 +13,4 @@ The library allows creating a single instance from a vertical table or a collect
     * [Single Instance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.1-single-instance)
     * [Collections](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.2-collections)
 * [Using a Context](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/3-deserialization-context)
+* [The OnCreated delegate](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/4-oncreated-delegate)
