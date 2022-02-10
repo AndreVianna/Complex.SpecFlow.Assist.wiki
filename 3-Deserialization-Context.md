@@ -123,10 +123,11 @@ You will receive error messages (Exceptions) in the following cases:
 * If you try to apply an index to a stored object that is not a collection (derived from IEnumerable);
 * If you try to apply more than one index when assigning to an object (`{SavedArray:0,1}`);
 
-## Special context keys "_prevoius_" and "_index_"
+## Special context keys "\_prevoius\_", "\_index\_", and "\_extra\_"
 When dealing with collections, there are 2 special keys that are present in the deserialization context:
-* _previous_ => Contains a collection of all the previous items added to the current collection.
-* _index_ => Contains the index of the current element being added, relative to the whole collection.
+* \_previous\_ => Contains a collection of all the previous items added to the current collection.
+* \_index\_ => Contains the index of the current element being added, relative to the whole collection.
+* \_extra\_ => Contains a `IDictionary<string, string?>` with data marked not to be added to the main object. Just add an exclamation mark (`!`) to the beginning of the name of the column and it will be sent to the dictionary in the "\_extra\_" key.
 
 ## Tree example
 Here is a sample that uses the "_previous_" key to create a simple tree.
@@ -141,13 +142,13 @@ public class Node {
 
 Here is the table definition that could creates the tree:
 ```Gherkin
-| Id        | Parent         | Payload |                              
-| {_index_} |                | Root    | #Id will be 0, Parent will be null
-| {_index_} | {_previous_:0} | NodeA   | #Id will be 1, Parent will contain Root
-| {_index_} | {_previous_:1} | NodeB   | #Id will be 2, Parent will contain NodeA
-| {_index_} | {_previous_:0} | NodeC   | #Id will be 3, Parent will contain Root
-| {_index_} | {_previous_:2} | NodeD   | #Id will be 4, Parent will contain NodeB
-| {_index_} | {_previous_:2} | NodeE   | #Id will be 5, Parent will contain NodeB
+| Id        | Parent         | Payload | !Color |                             
+| {_index_} |                | Root    | Red    | #Id will be 0, Parent will be null,       In the context["_extra_"]["Color"] will have "Red"  
+| {_index_} | {_previous_:0} | NodeA   | Green  | #Id will be 1, Parent will contain Root,  In the context["_extra_"]["Color"] will have "Green"
+| {_index_} | {_previous_:1} | NodeB   |        | #Id will be 2, Parent will contain NodeA, In the context["_extra_"]["Color"] will be null
+| {_index_} | {_previous_:0} | NodeC   | Green  | #Id will be 3, Parent will contain Root,  In the context["_extra_"]["Color"] will have "Green"
+| {_index_} | {_previous_:2} | NodeD   | Red    | #Id will be 4, Parent will contain NodeB, In the context["_extra_"]["Color"] will have "Red"
+| {_index_} | {_previous_:2} | NodeE   | Blue   | #Id will be 5, Parent will contain NodeB, In the context["_extra_"]["Color"] will have "Blue"
 ```
 Here is the produced tree:
 ```
