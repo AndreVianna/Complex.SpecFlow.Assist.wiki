@@ -1,12 +1,50 @@
 ## The Problem
-There might be types that are so complicated that even a powerful table is not able to define them completely.
+There might be such complicated types that even a complicated table cannot define them thoroughly.
+
+It is possible to use the onCreate delegate defined in the method to update the created instance after its creation.
+In the CreateComplexInstance, the delegate will be called once after that instance is created.
+In the CreateComplexSet, the delegate will be called for each item in the collection immediately after they are created.
+
+## CreateComplexInstance Samples
+* Here is simple call that only requires the created instance:
+```C#
+var result = table.CreateComplexInstance<SomeClass>(instance => instance.SomeStringProperty = "Hello");
+```
+
+* You can also access the deserialization context from the delegate:
+```C#
+var result = table.CreateComplexInstance<SomeClass>((instance, context) => {
+    instance.SomeDecimalProperty = (decimal)context["SomeKey"];
+});
+```
+
+* And you can also access the special `\_extra\_` key directly from the delegate:
+```C#
+var result = table.CreateComplexInstance<SomeClass>((instance, context, extras) => instance.SomeIntegerProperty = int.Parse(extras["Number"]));
+```
+## CreateComplexSet Samples
+* Here is simple call that allow you to access each created instance from the collection:
+```C#
+var list = table.CreateComplexSet<SomeClass>(instance => instance.SomeStringProperty = "Hello");
+```
+* You can also access the deserialization context from the delegate:
+```C#
+var list = table.CreateComplexSet<SomeClass>((instance, context) => instance.SomeDecimalProperty = (decimal)context["SomeKey"]);
+```
+* And you can also access the `_index\_`, `_previous_`, and `\_extra\_` special keys directly from the delegate:
+```C#
+var list = table.CreateComplexInstance<SomeClass>((instance, context, index, previous, extras) => {
+    instance.SomeIntegerProperty = int.Parse(extras["Number"]);
+    instance.SomeReference = index > 0 ? previous[index - 1] : null; // This makes a reference to the element immediately before this on in the table
+});`
+```
 
 ## A Playlist Sample
 Here is an example scenario:
-You want to create a playlist that allows you the play music in a specific order. The playlist can contain the same music multiple times.
+You want to create a playlist that allows you the play songs in a specific order. The playlist can contain the same song multiple times.
 You could business model the objects like this:
 ```C#
-public class Music {
+public class Song {
     public int Id { get; set; }
     public string Title { get; set; }
     // Other properties
@@ -15,37 +53,106 @@ public class Music {
 public class Playlist {
     public int Id { get; set; }
     public string Name { get; set; }
-    public ICollection<Music> Musics { get; set; }
+
+    // Other properties
+
+    public ICollection<Song> Songs { get; set; }
 }
 ```
-But if you are using SQL storage, you could define your entity model  like this:
+
+But if you are using SQL storage, you will probably define your entity model like this:
 ```C#
-public class MusicEntity {
+public class SongEntity {
     [Key]
     public int Id { get; set; }
     public string Title { get; set; }
+
     // Other properties
+
+    public ICollection<PlaylistSongEntity> SongPlaylists { get; set; } = new HashSet<PlaylistSongEntity>();
 }
 
-public class PlaylistMusicEntity {
+public class PlaylistSongEntity {
     [Key]
     public int PlaylistId { get; set; }
-    public Playlist Playlist { get; set; }
+    public PlaylistEntity Playlist { get; set; }
 
     [Key]
     public int Order { get; set; }
 
-    public int MusicId { get; set; }
-    public Music Music { get; set; }
+    public int SongId { get; set; }
+    public SongEntity Song { get; set; }
 }
 
-public class Playlist {
+public class PlaylistEntity {
     [Key]
     public int Id { get; set; }
-
     public string Name { get; set; }
 
-    public ICollection<PlaylistMusic> PlaylistMusics { get; set; }
+    // Other properties
+
+    public ICollection<PlaylistSongEntity> PlaylistSongs { get; set; } = new HashSet<PlaylistSongEntity>();
 }
 ```
-That is a different kind of many-to-many relationship that allows the music to be repeated and the order of the music in the playlist becomes the second key of the relationship.
+That is an alternative kind of many-to-many relationship (derived from a dependent one-to-many) where the order of the song in the playlist becomes the second key of the relationship and allows the same song to be repeated as many times as needed.
+
+Now, if you want to create a table with a list of playlists, each one with a different number of songs in it, you could use something like this:
+```Gherkin
+Given I have these songs
+| Id | Name        |
+| 1  | Some Song 1 |
+| 2  | Some Song 2 |
+| 3  | Some Song 3 |
+And I have these playlists
+| Id | !Songs    |
+| 1  | 1,3,2     |
+| 2  | 1,2,3,2,1 |
+| 3  | 2         |
+| 4  |           | # This one will have an empty collection
+| 5  | 1,2,3     |
+```
+
+You could have the steps defined like:
+```C#
+    [StepArgumentTransformation]
+    public static SongEntity[] AsSongs(Table table)
+        => table.CreateComplexSet<SongEntity>().ToArray();
+
+    [StepArgumentTransformation]
+    public static PlaylistEntity[] AsPlaylists(Table table) =>
+        table.CreateComplexSet<PlaylistEntity>((instance, context, _, _, extras) => { GetPlaylist(instance, context, extras); }).ToArray();
+
+    private static void GetPlaylist(PlaylistEntity instance, IDictionary<string, object> context, IDictionary<string, string?> extras) {
+        var existingSongs = (SongEntity[]) context["Songs"];
+        instance.PlaylistSongs =
+            extras["Medias"]?.Split(",")
+                .Select(songId => existingSongs.First(song => song.Id == int.Parse(songId)))
+                .Select((song, index) => GetPlaylistSong(instance, song, index))
+                .ToHashSet() ?? new HashSet<PlaylistSongEntity>();
+    }
+
+    private static PlaylistSongEntity GetPlaylistSong(PlaylistEntity instance, SongEntity song, int index) =>
+        new PlaylistSongEntity {
+            PlaylistId = instance.Id,
+            Playlist = instance,
+            Order = index,
+            SongId = song.Id,
+            Song = song,
+        };
+```
+And the scenario steps would be:
+```C#
+    [Given(@"I have these songs")]
+    public void GivenIHaveTheseSongs(SongEntity[] songs) {
+        _context["Songs"] = songs;
+
+        // and do something else with the songs.
+    }
+
+    [Given(@"I have these playlists")]
+    public void GivenIHaveThesePlaylists(PlaylistEntity[] playlists) {
+        _context["Playlists"] = playlists;
+
+        // and do something else with the playlists.
+    }
+```
