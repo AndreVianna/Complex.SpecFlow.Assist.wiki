@@ -125,7 +125,7 @@ You could have step argument transformations defined once like:
     private static void GetPlaylist(PlaylistEntity instance, IDictionary<string, object> context, IDictionary<string, string?> extras) {
         var existingSongs = (SongEntity[]) context["Songs"];
         instance.PlaylistSongs =
-            extras["Medias"]?.Split(",")
+            extras["Songs"]?.Split(",")
                 .Select(songId => existingSongs.First(song => song.Id == int.Parse(songId)))
                 .Select((song, index) => GetPlaylistSong(instance, song, index))
                 .ToHashSet() ?? new HashSet<PlaylistSongEntity>();
