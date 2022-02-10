@@ -112,7 +112,7 @@ And I have these playlists
 | 5  | 1,2,3     |
 ```
 
-You could have the steps defined like:
+You could have step argument transformations defined once like:
 ```C#
     [StepArgumentTransformation]
     public static SongEntity[] AsSongs(Table table)
