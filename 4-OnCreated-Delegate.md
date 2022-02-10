@@ -120,9 +120,9 @@ You could have step argument transformations defined once like:
 
     [StepArgumentTransformation]
     public static PlaylistEntity[] AsPlaylists(Table table) =>
-        table.CreateComplexSet<PlaylistEntity>((instance, context, _, _, extras) => GetPlaylist(instance, context, extras)).ToArray();
+        table.CreateComplexSet<PlaylistEntity>((instance, context, _, _, extras) => SetPlaylistSongs(instance, context, extras)).ToArray();
 
-    private static void GetPlaylist(PlaylistEntity instance, IDictionary<string, object> context, IDictionary<string, string?> extras) {
+    private static void SetPlaylistSongs(PlaylistEntity instance, IDictionary<string, object> context, IDictionary<string, string?> extras) {
         var existingSongs = (SongEntity[]) context["Songs"];
         instance.PlaylistSongs =
             extras["Songs"]?.Split(",")
