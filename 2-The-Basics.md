@@ -22,5 +22,5 @@ public static IEnumerable<T> CreateComplexSet<T>(this Table table, IDictionary<s
 ```
 
 See here their documentation with samples.
-    * [CreateComplexInstance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.1-Single-Instance)
-    * [CreateComplexSet](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.2-collections)
+* [CreateComplexInstance](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.1-Single-Instance)
+* [CreateComplexSet](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2.2-collections)
