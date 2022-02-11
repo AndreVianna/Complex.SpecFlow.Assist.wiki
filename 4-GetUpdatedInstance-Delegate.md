@@ -15,6 +15,7 @@ var result = table.CreateComplexInstance<SomeClass>(instance => instance.SomeStr
 ```C#
 var result = table.CreateComplexInstance<SomeClass>((instance, context) => {
     instance.SomeDecimalProperty = (decimal)context["SomeKey"];
+    return instance;
 });
 ```
 
