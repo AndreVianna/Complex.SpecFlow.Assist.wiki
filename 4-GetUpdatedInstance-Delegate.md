@@ -8,12 +8,22 @@ In the CreateComplexSet, the delegate will be called for each item in the collec
 ## CreateComplexInstance Samples
 * Here is simple call that only requires the created instance:
 ```C#
-var result = table.CreateComplexInstance<SomeClass>(instance => instance.SomeStringProperty = "Hello");
+var result = table.CreateComplexInstance<SomeClass>(instance => {
+    instance.SomeStringProperty = "Hello");
+    return instance;
+};
+```
+You must return the updated instance. That is required so you can also work with records with init-only properties.
+This example updates a record:
+```C#
+var result = table.CreateComplexInstance<SomeRecord>(record => {
+    return record with { SomeInitOnlyStringProperty = "Hello" };
+};
 ```
 
 * You can also access the deserialization context from the delegate:
 ```C#
-var result = table.CreateComplexInstance<SomeClass>((instance, context) => {
+var result = table.CreateComplexInstance<SomeClass>(_context, (instance, context) => {
     instance.SomeDecimalProperty = (decimal)context["SomeKey"];
     return instance;
 });
@@ -21,23 +31,33 @@ var result = table.CreateComplexInstance<SomeClass>((instance, context) => {
 
 * And you can also access the special `\_extra\_` key directly from the delegate:
 ```C#
-var result = table.CreateComplexInstance<SomeClass>((instance, context, extras) => instance.SomeIntegerProperty = int.Parse(extras["Number"]));
+var result = table.CreateComplexInstance<SomeClass>((instance, extras) => {
+    instance.SomeIntegerProperty = int.Parse(extras["Number"]);
+    return instance;
+});
 ```
 ## CreateComplexSet Samples
 * Here is simple call that allow you to access each created instance from the collection:
 ```C#
-var list = table.CreateComplexSet<SomeClass>(instance => instance.SomeStringProperty = "Hello");
+var list = table.CreateComplexSet<SomeClass>(instance => { 
+    instance.SomeStringProperty = "Hello"; 
+    return instance;
+});
 ```
 * You can also access the deserialization context from the delegate:
 ```C#
-var list = table.CreateComplexSet<SomeClass>((instance, context) => instance.SomeDecimalProperty = (decimal)context["SomeKey"]);
+var list = table.CreateComplexSet<SomeClass>((instance, context) => { 
+    instance.SomeDecimalProperty = (decimal)context["SomeKey"];
+    return instance;
+});
 ```
 * And you can also access the `_index\_`, `_previous_`, and `\_extra\_` special keys directly from the delegate:
 ```C#
 var list = table.CreateComplexInstance<SomeClass>((instance, context, index, previous, extras) => {
     instance.SomeIntegerProperty = int.Parse(extras["Number"]);
     instance.SomeReference = index > 0 ? previous[index - 1] : null; // This makes a reference to the element immediately before this on in the table
-});`
+    return instance;
+});
 ```
 
 ## A Playlist Sample
