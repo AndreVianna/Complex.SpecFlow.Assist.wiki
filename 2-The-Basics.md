@@ -1,6 +1,6 @@
 There are two extension methods in the library:
-* One for creating a single instance of a complex type: `CreateComplexInstance<T>()'
-* One for creating a collection of instances (set) of a complex type: `CreateComplexSet<T>()'
+* One for creating a single instance of a complex type: `CreateComplexInstance`
+* One for creating a collection of instances (set) of a complex type: `CreateComplexSet`
 
 Here is a list of the available extension methods:
 ```C#
