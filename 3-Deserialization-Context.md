@@ -67,9 +67,9 @@ A full table definition could become very big, like this:
 | Reference.Reference.Guid     | "1f576fa6-16c9-4905-95f8-e00cad6a8ded" |
 ```
 
-In this case, the types are not even very complicated, the `Children` collection property has only 4 items, and the `Reference` property has only 2 levels of self-reference.
+In this case, the types are not even very complicated, the `Children` collection property has only four items, and the `Reference` property has only two levels of self-reference.
 
-If you need to get a collection of this type using a horizontal table it became even worst.
+It becomes even worse if you need to get a collection of this type using a horizontal table.
 The size of each line would make the table unreadable.
 
 A horizontal table definition presents another challenge for collection properties.
@@ -81,7 +81,7 @@ Both extension methods accept an optional parameter of type `IDictionary<string,
 This parameter allows you to register pre-defined values or collections to pass down into the type builder.
 
 ## Usage 
-You just need to add the value to the context with a name and pass it to the method.
+You need to add the value to the context with a name and pass it to the method.
 Here is an example:
 ```c#
     [Given(@"I define a table like")]
@@ -95,7 +95,7 @@ Here is an example:
                 new Basic { /* Some property values */ }
             }
         };
-        var input = table.CreateComplexInstance<Basic>(context);
+        var input = table.ToInstance<Basic>(context);
 
         // the input variable will be seeded with the data in the above table.
     }
@@ -108,12 +108,12 @@ With the context set, you can define the table like:
 | Children  | [SavedArray]  |
 | Reference | {SavedObject} |
 ```
-Notice that to assign a value as a collection you must use the angled brackets ('[' and `]`) and for a single instance you must use the curly brackets (`{` and `}`).
+Notice that to assign a value as a collection, you must use the angled brackets ('[' and `]`), and for a single instance, you must use the curly brackets (`{` and `}`).
 
 You can also use indexes to get a subset of a collection.
 For instance:
-* `[SavedArray:0,2]` would return a collection with only the first and the third items from the collection stored in "SavedArray" 
-* `{SavedArray:1}` would return only the second item from the collection stored in "SavedArray" as a single object
+* `[SavedArray:0,2]` would return a collection with only the first and the third items from the collection stored in "SavedArray";
+* `{SavedArray:1}` would return only the second item from the collection stored in "SavedArray" as a single object;
 
 The numbers correspond to the indexes of the item in the collection.
 
@@ -126,8 +126,8 @@ You will receive error messages (Exceptions) in the following cases:
 ## Special context keys "\_prevoius\_", "\_index\_", and "\_extra\_"
 When dealing with collections, there are 2 special keys that are present in the deserialization context:
 * \_previous\_ => Contains a collection of all the previous items added to the current collection.
-* \_index\_ => Contains the index of the current element being added, relative to the whole collection.
-* \_extra\_ => Contains a `IDictionary<string, string?>` with data marked not to be added to the main object. Just add an exclamation mark (`!`) to the beginning of the name of the column and it will be sent to the dictionary in the "\_extra\_" key.
+* \_index\_ => Contains the index of the current element that is being added relative to the whole collection.
+* \_extra\_ => Contains a `IDictionary<string, string?>` with data marked not to be added to the main object. Just add an exclamation mark (`!`) to the beginning of the name of the column, and it will be sent to the dictionary in the "\_extra\_" key.
 
 ## Tree example
 Here is a sample that uses the "_previous_" key to create a simple tree.
@@ -140,7 +140,7 @@ public class Node {
 }
 ```
 
-Here is the table definition that could creates the tree:
+Here is the table definition that could create the tree:
 ```Gherkin
 | Id        | Parent         | Payload | !Color |                             
 | {_index_} |                | Root    | Red    | #Id will be 0, Parent will be null,       In the context["_extra_"]["Color"] will have "Red"  
@@ -197,21 +197,21 @@ And I store a collection of complex objects as 'List'
 
     [Given(@"I store a collection of strings as '([^']*)'")]
     public void GivenIStoreACollectionOfStringsAs(string key, Table table) {
-        _context[key] = table.CreateComplexSet<string>(_context);
+        _context[key] = table.ToArray<string>(_context);
     }
 
     [Given(@"I store a collection of Basic objects as '([^']*)'")]
     public void GivenIStoreACollectionOfBasicObjectsAs(string key, Table table) {
-        _context[key] = table.CreateComplexSet<Basic>(_context);
+        _context[key] = table.ToArray<Basic>(_context);
     }
 
     [Given(@"I store a Complex object as '([^']*)'")]
     public void GivenIStoreAComplexObjectAs(string key, Table table) {
-        _context[key] = table.CreateComplexInstance<Complex>(_context);
+        _context[key] = table.ToInstance<Complex>(_context);
     }
 
     [Given(@"I store a collection of complex objects as '([^']*)'")]
     public void GivenIStoreACollectionOfComplexObjectsAs(string key, Table table) {
-        _context[key] = table.CreateComplexSet<Complex>(_context);
+        _context[key] = table.ToArray<Complex>(_context);
     }
 ```
