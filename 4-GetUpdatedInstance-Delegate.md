@@ -2,13 +2,13 @@
 There might be such complicated types that even a complicated table cannot define them thoroughly.
 
 It is possible to use the onCreate delegate defined in the method to update the created instance after its creation.
-In the CreateComplexInstance, the delegate will be called once after that instance is created.
-In the CreateComplexSet, the delegate will be called for each item in the collection immediately after they are created.
+In the `ToInstance` method, the delegate will be called once after that instance is created.
+In the `ToArray` method, the delegate will be called for each item in the collection immediately after they are created.
 
-## CreateComplexInstance Samples
+## `ToInstance` Samples
 * Here is simple call that only requires the created instance:
 ```C#
-var result = table.CreateComplexInstance<SomeClass>(instance => {
+var result = table.ToInstance<SomeClass>(instance => {
     instance.SomeStringProperty = "Hello");
     return instance;
 };
@@ -16,14 +16,14 @@ var result = table.CreateComplexInstance<SomeClass>(instance => {
 You must return the updated instance. That is required so you can also work with records with init-only properties.
 This example updates a record:
 ```C#
-var result = table.CreateComplexInstance<SomeRecord>(record => {
+var result = table.ToInstance<SomeRecord>(record => {
     return record with { SomeInitOnlyStringProperty = "Hello" };
 };
 ```
 
 * You can also access the deserialization context from the delegate:
 ```C#
-var result = table.CreateComplexInstance<SomeClass>(_context, (instance, context) => {
+var result = table.ToInstance<SomeClass>(_context, (instance, context) => {
     instance.SomeDecimalProperty = (decimal)context["SomeKey"];
     return instance;
 });
@@ -31,29 +31,29 @@ var result = table.CreateComplexInstance<SomeClass>(_context, (instance, context
 
 * And you can also access the special `\_extra\_` key directly from the delegate:
 ```C#
-var result = table.CreateComplexInstance<SomeClass>((instance, extras) => {
+var result = table.ToInstance<SomeClass>((instance, extras) => {
     instance.SomeIntegerProperty = int.Parse(extras["Number"]);
     return instance;
 });
 ```
-## CreateComplexSet Samples
+## `ToArray` Samples
 * Here is simple call that allow you to access each created instance from the collection:
 ```C#
-var list = table.CreateComplexSet<SomeClass>(instance => { 
+var list = table.ToArray<SomeClass>(instance => { 
     instance.SomeStringProperty = "Hello"; 
     return instance;
 });
 ```
 * You can also access the deserialization context from the delegate:
 ```C#
-var list = table.CreateComplexSet<SomeClass>((instance, context) => { 
+var list = table.ToArray<SomeClass>((instance, context) => { 
     instance.SomeDecimalProperty = (decimal)context["SomeKey"];
     return instance;
 });
 ```
 * And you can also access the `_index\_`, `_previous_`, and `\_extra\_` special keys directly from the delegate:
 ```C#
-var list = table.CreateComplexInstance<SomeClass>((instance, context, index, previous, extras) => {
+var list = table.ToArray<SomeClass>((instance, context, index, previous, extras) => {
     instance.SomeIntegerProperty = int.Parse(extras["Number"]);
     instance.SomeReference = index > 0 ? previous[index - 1] : null; // This makes a reference to the element immediately before this on in the table
     return instance;
@@ -137,11 +137,11 @@ You could have step argument transformations defined once like:
 ```C#
     [StepArgumentTransformation]
     public static SongEntity[] AsSongs(Table table)
-        => table.CreateComplexSet<SongEntity>().ToArray();
+        => table.ToArray<SongEntity>();
 
     [StepArgumentTransformation]
     public static PlaylistEntity[] AsPlaylists(Table table) =>
-        table.CreateComplexSet<PlaylistEntity>((instance, context, _, _, extras) => SetPlaylistSongs(instance, context, extras)).ToArray();
+        table.ToArray<PlaylistEntity>((instance, context, _, _, extras) => SetPlaylistSongs(instance, context, extras));
 
     private static void SetPlaylistSongs(PlaylistEntity instance, IDictionary<string, object> context, IDictionary<string, string?> extras) {
         var existingSongs = (SongEntity[]) context["Songs"];
