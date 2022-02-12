@@ -6,7 +6,9 @@ The developer is left to do those mappings manually.
 
 The complex objects can have properties that represent primitive types, collections, dictionaries, tuples, and other complex types.
 
-The library allows creating a single instance from a vertical table or a collection of instances (set) a horizontal table.
+The library allows the creation of a **single instance from a vertical table** or **an array of instances from a horizontal table**.
+
+With the combination of the table definition, the special keys introduced with this library, and the delegate method that allows post-creation configuration, it is possible to define a table that represents a **tree of objects** or even a **many-to-many SQL relationship**.
 
 * [Instalation](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/1-Instalation)
 * [The Basics](https://github.com/AndreVianna/Complex.SpecFlow.Assist/wiki/2-the-basics)
